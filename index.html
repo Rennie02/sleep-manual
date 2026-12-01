@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>眠りの取扱説明書</title>
+<meta name="description" content="毎朝1分の睡眠日誌から、自分に合う眠り方を一つずつ見つけるアプリ">
+<meta name="theme-color" content="#15122a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="眠りの取説">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで親身な夜の手帳。急かさず、一つずつ試す。
+   IDEA: 枕元に置く睡眠日誌のノート。毎朝、昨夜を一行ずつ書く。
+   PICTURE: 18時〜翌14時の「夜の帯」。寝床→眠り→目覚めを帯で描く。
+   COLOUR/TYPE: 真夜中のすみれ色を地に、ラベンダーの眠り帯、夜明けのコーラルを差し色。Zen Maru Gothic＋Zen Kaku Gothic New。
+   LAYOUT: 上にタイトルとタブ、すぐ下に使える画面。1カラム、広い画面ではカードを2列。 */
+:root{color-scheme:dark;--bg:#15122a;--bg2:#1c1838;--card:#211c42;--line:#383163;--ink:#ece8ff;--mute:#aaa3d2;--sleep:#9d93ff;--bedc:#3f3876;--acc:#ff9f80;--ok:#9be0c4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px}
+p{margin:0 0 10px}a{color:var(--acc)}
+.top{padding:28px max(5vw,16px) 8px;background:radial-gradient(120% 140% at 90% -20%,#3b2f7a 0,transparent 55%),var(--bg)}
+.top p{color:var(--mute);margin-top:8px;font-size:15px}
+.status{font-size:13px;color:var(--mute);margin-top:6px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{flex:none}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 80px}
+section[hidden]{display:none}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card.flat{background:var(--bg2)}
+button{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--sleep);color:#16122b;border-color:var(--sleep);font-weight:700}
+button.primary{background:var(--acc);color:#2a1308;border-color:var(--acc);font-weight:700}
+button.ghost{background:transparent}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.row3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hint{font-size:13px;color:var(--mute)}
+.banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:linear-gradient(90deg,#3a2550,#2a2150);border:1px solid #5a3d6a;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.banner b{color:var(--acc)}
+/* night band */
+.band{position:relative;height:34px;background:var(--bg);border-radius:8px;overflow:hidden}
+.band.big{height:58px;border-radius:12px}
+.seg-b{position:absolute;top:0;bottom:0}
+.seg-b.bed{background:var(--bedc)}
+.seg-b.sl{background:linear-gradient(180deg,#b3abff,var(--sleep));border-radius:4px}
+.waso{position:absolute;bottom:3px;height:5px;background:var(--acc);border-radius:3px}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute);white-space:nowrap}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.gridl{position:absolute;top:0;bottom:0;width:1px;background:#ffffff12}
+.chart .r{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.chart .r .d{color:var(--mute);white-space:nowrap}
+.chart .r .t{text-align:right;white-space:nowrap}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.kpi{background:var(--bg2);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi b{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(22px,4vw,28px);white-space:nowrap}
+.live{display:grid;gap:12px}
+.livek{display:flex;flex-wrap:wrap;gap:8px 22px}
+.livek div small{display:block;font-size:13px;color:var(--mute)}
+.livek div b{font-family:"Zen Maru Gothic",sans-serif;font-size:24px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sleep)}
+.obs li{margin-bottom:8px}
+ul{padding-left:1.2em;margin:6px 0}
+.manual{background:#f4f0ff;color:#1d1838;border-radius:16px;padding:20px 22px;line-height:1.8}
+.manual h3{color:#3b2f7a}.manual dt{font-weight:700;color:#3b2f7a;margin-top:10px}.manual dd{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acc);color:#2a1308;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+.night{position:fixed;inset:0;background:#050409;color:#7c6a86;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:20}
+.night[hidden]{display:none}
+.night p{max-width:28em;font-size:18px}.night .big{font-size:24px;color:#a58fae;margin:18px 0}
+.night button{background:#0e0b16;border-color:#2a2233;color:#7c6a86}
+.list .it{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.chip-s{display:inline-block;font-size:12px;background:var(--bg);border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;color:var(--mute)}
+details summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:no-preference){.seg-b.sl{transition:left .3s,width .3s}}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer}
+.introwrap{position:fixed;inset:0;z-index:15;background:#0b0918d9;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.introwrap[hidden]{display:none}
+.intro{max-width:560px;width:100%}.intro ol{padding-left:1.3em}.intro li{margin-bottom:8px}
+@media(max-width:600px){.chart .ticks .mi{display:none}table{font-size:13px}.chart .r{grid-template-columns:48px minmax(0,1fr) 54px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>眠りの取扱説明書</h1>
+  <p>毎朝1分の睡眠日誌から、自分に合う眠り方を一つずつ見つけていくアプリです。</p>
+  <div class="status" id="status">記録はこの端末のブラウザの中だけに保存され、どこにも送信されません。</div>
+</header>
+<div id="intro" class="introwrap" hidden>
+  <div class="card intro">
+    <h2>はじめに：このアプリでやること</h2>
+    <p>「よく眠れない」の中身は人によって違います。寝つけない人、夜中に起きる人、そもそも寝る時間が短い人。だから、よく聞く快眠法を全部いっぺんに試すより、<b>自分の眠りを観察して、効きそうなことを一つずつ試す</b>ほうが近道です。</p>
+    <ol>
+      <li><b>まず1週間、記録するだけ</b>：朝起きたら「今朝の日誌」に昨夜のことを書きます。だいたいでOK。生活はまだ変えません。</li>
+      <li><b>振り返りを見る</b>：平日と休日のずれ、同じくらい寝たのに調子が違った日などを、アプリが自動で並べます。</li>
+      <li><b>一つだけ試す</b>：「わたしの取説」で試すことを一つ決めて、1〜2週間。結果を見て次の一手へ。</li>
+    </ol>
+    <p class="hint">夜中に目が覚めたら、上の「夜中モード」を開いてください。時計は見なくて大丈夫です。</p>
+    <button class="primary" id="introOk">はじめる</button>
+  </div>
+</div>
+<nav class="tabs" aria-label="画面">
+  <button data-tab="log" class="on">今朝の日誌</button>
+  <button data-tab="review">振り返り</button>
+  <button data-tab="plan">わたしの取説</button>
+  <button data-tab="guide">使い方</button>
+  <button id="nightBtn" class="ghost">夜中モード</button>
+</nav>
+<main>
+<!-- 日誌 -->
+<section id="log">
+  <div id="expBanner"></div>
+  <div class="grid two">
+    <div class="card">
+      <h2>昨夜の眠り</h2>
+      <div class="row">
+        <div><label class="f" for="date">記録する朝の日付</label><input type="date" id="date"></div>
+        <div><label class="f">昨日〜今日は</label><div class="seg" data-f="dayType"><button data-v="work">予定のある日</button><button data-v="free">自由な日</button></div></div>
+      </div>
+      <div class="row">
+        <div><label class="f" for="bed">ベッドに入った時刻</label><input type="time" id="bed" data-f="bed"></div>
+        <div><label class="f" for="try">眠ろうとした時刻</label><input type="time" id="try" data-f="try"></div>
+      </div>
+      <div class="row3">
+        <div><label class="f" for="sol">寝つくまで（分）</label><input type="number" inputmode="numeric" min="0" id="sol" data-f="sol" placeholder="20"></div>
+        <div><label class="f" for="wakes">途中で起きた回数</label><input type="number" inputmode="numeric" min="0" id="wakes" data-f="wakes" placeholder="0"></div>
+        <div><label class="f" for="waso">起きていた合計（分）</label><input type="number" inputmode="numeric" min="0" id="waso" data-f="waso" placeholder="0"></div>
+      </div>
+      <div class="row">
+        <div><label class="f" for="final">最後に目が覚めた時刻</label><input type="time" id="final" data-f="final"></div>
+        <div><label class="f" for="out">ベッドを出た時刻</label><input type="time" id="out" data-f="out"></div>
+      </div>
+      <p class="hint" style="margin-top:10px">だいたいで大丈夫。時計を見て測らず、朝に思い出せる範囲で。</p>
+    </div>
+    <div class="card live">
+      <h2>夜の帯</h2>
+      <div><div class="band big" id="liveBand"></div><div class="ticks" id="liveTicks"></div></div>
+      <div class="livek" id="liveK"></div>
+      <p class="hint">濃い帯が眠っていた時間、薄い帯は寝床にいたけど起きていた時間、下のコーラルの線は夜中に起きていた合計の目安です。</p>
+    </div>
+    <div class="card">
+      <h2>朝と日中</h2>
+      <label class="f">今朝の調子</label><div class="seg" data-f="morning"><button data-v="1">1 つらい</button><button data-v="2">2</button><button data-v="3">3 普通</button><button data-v="4">4</button><button data-v="5">5 軽い</button></div>
+      <label class="f">昨日の日中の眠気</label><div class="seg" data-f="sleepy"><button data-v="少ない">少ない</button><button data-v="普通">普通</button><button data-v="強い">強い</button></div>
+      <label class="f">昨日の昼寝</label><div class="seg" data-f="nap"><button data-v="なし">なし</button><button data-v="短い">30分未満</button><button data-v="長い">30分以上</button></div>
+      <label class="f" for="custom">自分で選んだ指標（「取説」の1で決めた困りごとに合わせて）</label><input id="custom" data-f="custom" placeholder="例：朝の支度を7時半までに始められた">
+    </div>
+    <div class="card" id="wakeCard">
+      <h2>夜中に目が覚めたとき</h2>
+      <p class="hint">ステップ3。目が覚めた夜だけ、翌朝に一行ずつ。</p>
+      <label class="f" for="thought">最初に考えたこと</label><input id="thought" data-f="thought" placeholder="例：また寝不足になるかも">
+      <label class="f" for="action">そのあとにしたこと</label><input id="action" data-f="action" placeholder="例：スマホで時刻を確認した">
+      <label class="f">焦りはどう変わった？</label><div class="seg" data-f="anxiety"><button data-v="増えた">増えた</button><button data-v="変わらず">変わらず</button><button data-v="落ち着いた">落ち着いた</button></div>
+    </div>
+    <div class="card">
+      <h2>光</h2>
+      <p class="hint">ステップ5。朝と夜の明るさの差を見ます。</p>
+      <label class="f" for="lightAM">昨日、起きてから外の光を浴びた時間（分）</label><input type="number" inputmode="numeric" min="0" id="lightAM" data-f="lightAM" placeholder="0なら外に出ていない">
+      <label class="f">寝る前の部屋の明かり</label><div class="seg" data-f="lightPM"><button data-v="天井照明">天井照明のまま</button><button data-v="手元の照明">手元・間接照明</button><button data-v="ほぼ暗く">ほぼ暗く</button></div>
+      <label class="f" for="screen">寝る前1時間の画面時間（分）</label><input type="number" inputmode="numeric" min="0" id="screen" data-f="screen" placeholder="30">
+    </div>
+    <div class="card">
+      <h2>寝室</h2>
+      <p class="hint">ステップ6。寝る直前より「夜中や明け方に何が変わったか」。</p>
+      <label class="f">目が覚めたとき気づいたこと</label>
+      <div class="seg" data-chips="room">
+        <button data-v="暑かった">暑かった・汗</button><button data-v="寒かった">足元が冷えた</button><button data-v="冷暖房タイマー">冷暖房が切れていた</button><button data-v="音">音がした</button><button data-v="光">窓や機器が明るい</button><button data-v="空気">空気がこもっていた</button><button data-v="通知">スマホ通知</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>試したこと・メモ</h2>
+      <label class="f" for="tried">昨日試したこと（一つ）</label><input id="tried" data-f="tried" placeholder="例：時計を裏返して寝た">
+      <label class="f" for="note">メモ</label><textarea id="note" data-f="note" placeholder="締め切りが気になっていた、遅くに食べた、など"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="primary" id="saveBtn">この朝の記録を保存</button><button class="ghost" id="clearBtn">入力を消す</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 振り返り -->
+<section id="review" hidden>
+  <div class="grid">
+    <div class="card"><h2>いまの現在地</h2><div class="kpis" id="kpis"></div><p class="hint" id="kpiNote" style="margin-top:10px"></p></div>
+    <div class="card chart"><h2>最近14夜の帯</h2><div id="chart"></div></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h2>日誌からの気づき</h2><ul class="obs" id="obs"></ul></div>
+    <div class="card"><h2>平日と休日のずれ（ステップ4）</h2><div id="sjl"></div></div>
+    <div class="card"><h2>同じぐらい寝た2日（ステップ2）</h2><div id="pair"></div></div>
+    <div class="card"><h2>夜中の覚醒後の流れ（ステップ3）</h2><div id="flow"></div></div>
+    <div class="card"><h2>条件ごとの朝の調子（ステップ5・6）</h2><div id="cond"></div></div>
+    <div class="card list"><h2>記録一覧</h2><div id="entries"></div></div>
+  </div>
+</section>
+
+<!-- 取説 -->
+<section id="plan" hidden>
+  <div class="grid two">
+    <div class="card">
+      <h2>1. いま一番の困りごと</h2>
+      <label class="f">近いのはどれ？</label>
+      <div class="seg" data-p="type"><button data-v="A">寝つけない</button><button data-v="B">夜中・明け方に起きて寝直せない</button><button data-v="C">そもそも寝る時間が短い</button><button data-v="D">寝たのに朝がつらい</button></div>
+      <label class="f" for="p_issue">いちばん変わってほしいことを一文で</label><textarea id="p_issue" data-pf="issue" placeholder="例：平日は寝るのが遅くなる。午後の電話対応で眠気をこらえる日を減らしたい。"></textarea>
+      <label class="f" for="p_observe">次に観察すること（ステップ2）</label><input id="p_observe" data-pf="observe" placeholder="例：寝ついた時刻と朝の調子の関係">
+    </div>
+    <div class="card">
+      <h2>2. いま試している一つ</h2>
+      <p class="hint">一度に変えるのは一つだけ。何が効いたかわからなくなるので。</p>
+      <label class="f" for="e_name">試すこと</label><input id="e_name" placeholder="例：起床後、出勤前に10分外を歩く">
+      <div class="row"><div><label class="f" for="e_start">開始日</label><input type="date" id="e_start"></div><div><label class="f" for="e_watch">見る指標</label><input id="e_watch" placeholder="寝つき、朝の調子"></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="primary" id="expStart">この実験を始める</button><button id="expEnd" class="ghost">実験を終える</button></div>
+      <div id="endBox" hidden style="margin-top:12px"><label class="f" for="e_result">どうだった？続けやすかった？</label><textarea id="e_result"></textarea><button class="primary" id="expEndOk" style="margin-top:8px">記録して終える</button></div>
+      <div id="history" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>3. 夜中に目が覚めたら（ステップ3）</h2>
+      <label class="f" for="p_night">次の夜に試す対応を一つ</label><input id="p_night" data-pf="night" placeholder="例：時計は裏返しておく">
+      <div class="seg" style="margin-top:8px" id="nightIdeas"><button>時計・スマホを伏せておく</button><button>「まだ休めるな」と一度だけ思う</button><button>目が冴えたら足元灯だけで別の場所へ。眠くなったら戻る</button></div>
+    </div>
+    <div class="card">
+      <h2>4. 1週間の基本時刻（ステップ4）</h2>
+      <label class="f" for="p_wake">朝の基本時刻</label><input id="p_wake" data-pf="wake" placeholder="例：平日は6時半ごろベッドを出る">
+      <label class="f" for="p_protect">夜に眠る時間を確保する方法</label><input id="p_protect" data-pf="protect" placeholder="例：22時半からは翌日の作業をしない">
+      <label class="f" for="p_weekend">休日に試す調整</label><input id="p_weekend" data-pf="weekend" placeholder="例：土曜の起床を普段+1時間以内にする">
+      <label class="f" for="p_broken">予定が崩れた日の対応</label><input id="p_broken" data-pf="broken" placeholder="例：理由を記録し、翌日は早めに予定を終える">
+      <p class="hint" style="margin-top:8px">就寝時刻は「その時刻に必ず眠る」ではなく、照明を落として静かに過ごし始める目安です。</p>
+    </div>
+    <div class="card">
+      <h2>5. 光（ステップ5）</h2>
+      <label class="f">朝と夜、どちらか一つ</label><div class="seg" data-p="lightSide"><button data-v="朝">朝の光を増やす</button><button data-v="夜">夜の光を減らす</button></div>
+      <label class="f" for="p_light">具体的にやること</label><input id="p_light" data-pf="light" placeholder="例：朝食後、仕事前に10分外を歩く">
+      <label class="f" for="p_trigger">切り替えのきっかけ</label><input id="p_trigger" data-pf="trigger" placeholder="例：ゴミ出しのついでに／食器を洗い終えたら">
+    </div>
+    <div class="card">
+      <h2>6. 寝室の条件（ステップ6）</h2>
+      <label class="f" for="p_room">変えてみる条件を一つ</label><input id="p_room" data-pf="room" placeholder="例：冷房タイマーを明け方まで延ばす">
+      <p class="hint" style="margin-top:8px">温度は「目が覚めるころ布団の中がどうか」、音は「急に大きくなる音」、空気は換気を見ます。</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><h2 style="margin:0">わたしの眠りの取扱説明書</h2><button id="copyManual">テキストをコピー</button></div>
+    <div class="manual" id="manual"></div>
+  </div>
+  <details class="card flat" style="margin-top:14px"><summary>データのバックアップ・復元</summary>
+    <p class="hint">記録はこの端末のブラウザの中だけにあります。機種変更やブラウザのデータ削除に備えて、ファイルに保存しておけます。読み込むと今の記録に追加されます。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="dlData">バックアップをファイルに保存</button><label class="btnlike" for="upData">ファイルから読み込む</label><input type="file" id="upData" accept=".json,application/json" hidden><button id="copyData">テキストでコピー</button></div>
+    <textarea id="restoreTxt" style="margin-top:10px" placeholder="バックアップを貼り付け"></textarea>
+    <button id="restoreBtn" style="margin-top:8px">読み込む</button>
+  </details>
+</section>
+
+<!-- 解説 -->
+<section id="guide" hidden>
+  <div class="card" style="margin-bottom:14px">
+    <h2>流れ：観察 → 絞る → 一つ試す → 記録して次へ</h2>
+    <p>このアプリは、睡眠研究で使われている考え方に沿っています。いまの眠りと日中の困りごとをつかみ、邪魔していそうな要因を絞り、生活に入れられる対策を一つ試し、変化を記録して次の一手を決める。いきなりコーヒーもスマホも枕も変えると、何が効いたのか分からなくなるからです。</p>
+    <p>使うのは毎朝1分の日誌だけ。下の6ステップは、記録がたまってきたら順に見ていけば十分です。</p>
+    <button id="introAgain" class="ghost">はじめの説明をもう一度見る</button>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>スマホのホーム画面に置くと便利</h3>
+    <p class="hint">iPhone：Safariで共有ボタン →「ホーム画面に追加」。Android：Chromeのメニュー →「ホーム画面に追加」。アプリのように開けて、オフラインでも使えます。</p>
+  </div>
+  <div class="grid two" id="works"></div>
+  <div class="card flat" style="margin-top:14px">
+    <h3>大事なこと</h3>
+    <p class="hint">記録はあなたのスマホ（ブラウザ）の中だけに保存され、作った人を含め誰にも見えません。ブラウザのデータを消すと記録も消えるので、ときどき「わたしの取説」の下にある「バックアップ」から保存しておくと安心です。</p>
+    <p class="hint">大きないびきや呼吸が止まると言われる、眠れない日が何週間も続く、日中の強い眠気で生活に支障がある、といった場合は医療機関に相談してください。</p>
+  </div>
+</section>
+</main>
+
+<div class="night" id="night" hidden>
+  <p>時刻は確認しなくて大丈夫。<br>何分で眠れるかは、時計を見てもわかりません。</p>
+  <p class="big" id="nightPlan"></p>
+  <p>横になっているだけでも体は休めています。眠気が戻らなければ、足元が見える程度の明かりで別の場所へ。</p>
+  <button id="nightClose">閉じる</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='sleepManual.v1';
+let S={nights:{},plan:{}}, F={}, db=null, uid=null, cloud=false, chain=Promise.resolve(), planTimer=null;
+
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)};
+const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const q=fn=>{chain=chain.then(fn).catch(()=>toast('同期に失敗しました（この端末には保存済み）'));return chain};
+const nightsRef=()=>db.doc(`data/users/${uid}/plan`).collection('nights');
+const planRef=()=>db.doc(`data/users/${uid}/plan`);
+
+/* time */
+const tm=s=>{if(!s)return null;const[h,m]=s.split(':').map(Number);return isNaN(h)?null:h*60+m};
+const rel=m=>(m-1080+1440)%1440;              // 18:00起点
+const clock=m=>{if(m==null||isNaN(m))return '—';m=((Math.round(m)%1440)+1440)%1440;return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+const dur=m=>{if(m==null||isNaN(m))return '—';const s=m<0?'-':'';m=Math.abs(Math.round(m));return `${s}${Math.floor(m/60)}時間${String(m%60).padStart(2,'0')}分`};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+function calc(e){
+  const tr=tm(e.try)??tm(e.bed), fin=tm(e.final); if(tr==null||fin==null)return null;
+  const trR=rel(tr), onset=trR+(num(e.sol)||0); let finR=rel(fin); if(finR<onset)finR+=1440;
+  const bedR=tm(e.bed)!=null?rel(tm(e.bed)):trR; let outR=tm(e.out)!=null?rel(tm(e.out)):finR; if(outR<finR-60)outR+=1440;
+  const tst=finR-onset-(num(e.waso)||0), tib=outR-bedR;
+  return {bedR,trR,onset,finR,outR,tst,tib,se:tib>0?tst/tib:null,mid:onset+(finR-onset)/2,sol:num(e.sol)||0,waso:num(e.waso)||0};
+}
+const AX=1200, pct=v=>Math.max(0,Math.min(100,v/AX*100));
+const TICKS=[[0,'18時'],[180,'21時'],[360,'0時'],[540,'3時'],[720,'6時'],[900,'9時'],[1080,'12時']];
+function bandHTML(c){
+  if(!c)return TICKS.map(([v])=>`<i class="gridl" style="left:${pct(v)}%"></i>`).join('');
+  const w=Math.max(0,c.finR-c.onset), ww=w?Math.min(100,c.waso/w*100):0;
+  return TICKS.map(([v])=>`<i class="gridl" style="left:${pct(v)}%"></i>`).join('')+
+   `<div class="seg-b bed" style="left:${pct(c.bedR)}%;width:${pct(c.outR)-pct(c.bedR)}%"></div>`+
+   `<div class="seg-b sl" style="left:${pct(c.onset)}%;width:${pct(c.finR)-pct(c.onset)}%"></div>`+
+   (c.waso?`<div class="waso" style="left:calc(${pct(c.onset)}% + 4px);width:calc(${(pct(c.finR)-pct(c.onset))*ww/100}% )"></div>`:'');
+}
+const ticksHTML=()=>TICKS.map(([v,l],i)=>`<span class="${i%2?'mi':''}" style="left:${pct(v)}%;${i==0?'transform:none':''}">${l}</span>`).join('');
+
+/* ---------- 日誌 ---------- */
+const FIELDS=['bed','try','sol','wakes','waso','final','out','custom','thought','action','lightAM','screen','tried','note'];
+function loadForm(date){
+  const e=S.nights[date];
+  F=e?clone(e):{dayType:new Date(date+'T12:00').getDay()%6===0?'free':'work',room:[]};
+  if(!e&&S.plan.exp&&S.plan.exp.name&&date>=S.plan.exp.start)F.tried=S.plan.exp.name;
+  FIELDS.forEach(k=>{const el=$(`[data-f="${k}"]`);if(el)el.value=F[k]??''});
+  syncSegs();live();
+  $('#saveBtn').textContent=e?'この朝の記録を更新':'この朝の記録を保存';
+}
+function syncSegs(){
+  $$('[data-f].seg').forEach(s=>{const k=s.dataset.f;s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(F[k])===b.dataset.v))});
+  $$('[data-chips]').forEach(s=>{const a=F[s.dataset.chips]||[];s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',a.includes(b.dataset.v)))});
+  $('#wakeCard').style.opacity=(num(F.wakes)||0)>0?1:.6;
+}
+function live(){
+  const c=calc(F);
+  $('#liveBand').innerHTML=bandHTML(c);
+  $('#liveK').innerHTML=c?[['睡眠時間',dur(c.tst)],['寝ついた時刻',clock(c.onset+1080)],['睡眠の中央時刻',clock(c.mid+1080)],['睡眠効率',c.se!=null?Math.round(c.se*100)+'%':'—']].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')
+   :'<div><small>入力すると</small><b>ここに昨夜の帯</b></div>';
+}
+function renderBanner(){
+  const x=S.plan.exp;
+  $('#expBanner').innerHTML=x&&x.name?`<div class="banner"><span>いま試していること：<b>${esc(x.name)}</b></span><span class="hint">${Math.max(1,Math.floor((new Date(today())-new Date(x.start))/864e5)+1)}日目${x.watch?' ・ 見る指標：'+esc(x.watch):''}</span></div>`:'';
+}
+
+/* ---------- 振り返り ---------- */
+const list=()=>Object.keys(S.nights).sort().map(d=>({d,e:S.nights[d],c:calc(S.nights[d])}));
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const md=d=>{const[,m,dd]=d.split('-');return `${+m}/${+dd}`};
+function renderReview(){
+  const L=list(), V=L.filter(x=>x.c);
+  const tst=avg(V.map(x=>x.c.tst)), sol=avg(V.map(x=>x.c.sol)), waso=avg(V.map(x=>x.c.waso)), se=avg(V.filter(x=>x.c.se!=null).map(x=>x.c.se));
+  const sj=sjl(V);
+  $('#kpis').innerHTML=[['平均睡眠時間',dur(tst)],['平均の寝つき',sol==null?'—':Math.round(sol)+'分'],['夜中に起きていた',waso==null?'—':Math.round(waso)+'分'],['睡眠効率',se==null?'—':Math.round(se*100)+'%'],['平日と休日のずれ',sj?dur(Math.abs(sj.diff)):'—'],['記録した夜',V.length+'夜']].map(([a,b])=>`<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('');
+  $('#kpiNote').textContent=V.length<7?`まずは平日と休日を含む1週間。あと${7-V.length}夜ぶん記録すると、傾向が見えやすくなります。`:'睡眠効率＝眠っていた時間÷ベッドにいた時間。';
+  const R=V.slice(-14);
+  $('#chart').innerHTML=R.length?`<div class="r"><span></span><div class="ticks">${ticksHTML()}</div><span></span></div>`+R.map(x=>`<div class="r"><span class="d">${md(x.d)}${x.e.dayType==='free'?' 休':''}</span><div class="band">${bandHTML(x.c)}</div><span class="t">${dur(x.c.tst).replace('時間',':').replace('分','')}</span></div>`).join('')+'<p class="hint" style="margin-top:8px">「休」は自由な日。右端は睡眠時間（時:分）。</p>':'<p class="hint">日誌を保存すると、夜ごとの帯がここに並びます。</p>';
+  renderSjl(sj); renderPair(V); renderFlow(L); renderCond(V); renderObs(V,sol,waso,se,sj); renderEntries(L);
+}
+function sjl(V){
+  const w=V.filter(x=>x.e.dayType!=='free'), f=V.filter(x=>x.e.dayType==='free');
+  if(!w.length||!f.length)return null;
+  const g=a=>({mid:avg(a.map(x=>x.c.mid)),on:avg(a.map(x=>x.c.onset)),fin:avg(a.map(x=>x.c.finR)),tst:avg(a.map(x=>x.c.tst)),n:a.length});
+  const W=g(w),Fr=g(f);return {W,F:Fr,diff:Fr.mid-W.mid};
+}
+function renderSjl(s){
+  if(!s){$('#sjl').innerHTML='<p class="hint">「予定のある日」と「自由な日」を1日ずつ以上記録すると、睡眠の中央時刻（寝ついた時刻と最後に目覚めた時刻のまんなか）のずれを計算します。</p>';return}
+  let h=`<div class="scroll"><table><tr><th></th><th>寝ついた</th><th>目覚めた</th><th>中央時刻</th><th>睡眠</th></tr>`+
+   [['予定のある日',s.W],['自由な日',s.F]].map(([n,g])=>`<tr><td>${n}<br><span class="hint">${g.n}夜</span></td><td class="n">${clock(g.on+1080)}</td><td class="n">${clock(g.fin+1080)}</td><td class="n">${clock(g.mid+1080)}</td><td class="n">${dur(g.tst)}</td></tr>`).join('')+`</table></div>`;
+  h+=`<p style="margin-top:10px">中央時刻のずれは <b>${dur(Math.abs(s.diff))}</b>${s.diff>0?'（自由な日が遅い）':''}。</p>`;
+  if(s.F.tst-s.W.tst>=60)h+=`<p class="hint">自由な日は${dur(s.F.tst-s.W.tst)}長く眠っています。休日の起床だけ早める前に、平日の睡眠機会が足りているかも見てみましょう。</p>`;
+  else if(Math.abs(s.diff)>=60)h+=`<p class="hint">いきなりゼロを目指すより、まずはこの差を少し縮めるところから。取説の「1週間の基本時刻」に、守れる範囲で書いてみましょう。</p>`;
+  $('#sjl').innerHTML=h;
+}
+function renderPair(V){
+  const W=V.filter(x=>x.e.morning);
+  if(W.length<2){$('#pair').innerHTML='<p class="hint">朝の調子つきの記録が2夜以上たまると、睡眠時間が近いのに朝の調子が違った2日を自動で選んで並べます。</p>';return}
+  let best=null,bs=-1e9;
+  for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++){const a=W[i],b=W[j],dt=Math.abs(a.c.tst-b.c.tst),dm=Math.abs(a.e.morning-b.e.morning);const sc=(dt<=40?1000:0)+dm*100-dt;if(dm>0&&sc>bs){bs=sc;best=[a,b]}}
+  if(!best){$('#pair').innerHTML='<p class="hint">今のところ朝の調子に差のある2日がありません。もう少し記録を続けましょう。</p>';return}
+  best.sort((a,b)=>b.e.morning-a.e.morning);
+  const rows=[['眠ろうとした',x=>clock(x.c.trR+1080)],['寝ついた',x=>clock(x.c.onset+1080)],['睡眠時間',x=>dur(x.c.tst)],['寝つき',x=>x.c.sol+'分'],['夜中に起きていた',x=>x.c.waso+'分'],['最後に目覚めた',x=>clock(x.c.finR+1080)],['前日の昼寝',x=>esc(x.e.nap||'—')],['朝の外光',x=>x.e.lightAM===''||x.e.lightAM==null?'—':esc(x.e.lightAM)+'分'],['寝る前の明かり',x=>esc(x.e.lightPM||'—')],['寝る前の画面',x=>x.e.screen?esc(x.e.screen)+'分':'—'],['寝室',x=>esc((x.e.room||[]).join('、')||'—')],['試したこと',x=>esc(x.e.tried||'—')],['朝の調子',x=>esc(x.e.morning)]];
+  $('#pair').innerHTML=`<div class="scroll"><table><tr><th></th><th>${md(best[0].d)}（調子よい）</th><th>${md(best[1].d)}（調子わるい）</th></tr>${rows.map(([n,f])=>`<tr><th>${n}</th><td>${f(best[0])}</td><td>${f(best[1])}</td></tr>`).join('')}</table></div><p class="hint" style="margin-top:8px">「深い眠りが足りなかった」と考える前に、眠った時間帯・夜中の覚醒・前日の睡眠や昼寝の違いを見て、取説に「次に観察すること」を一つ書きましょう。</p>`;
+}
+function renderFlow(L){
+  const W=L.filter(x=>x.e.thought||x.e.action).slice(-8).reverse();
+  if(!W.length){$('#flow').innerHTML='<p class="hint">夜中に目が覚めた朝に「最初に考えたこと・そのあとにしたこと・焦りの変化」を書くと、ここに並びます。</p>';return}
+  $('#flow').innerHTML=`<div class="scroll"><table><tr><th>日</th><th>最初に考えた</th><th>したこと</th><th>焦り</th></tr>${W.map(x=>`<tr><td>${md(x.d)}</td><td>${esc(x.e.thought)}</td><td>${esc(x.e.action)}</td><td>${esc(x.e.anxiety||'—')}</td></tr>`).join('')}</table></div>`;
+}
+function renderCond(V){
+  const W=V.filter(x=>x.e.morning), G=[];
+  const add=(name,fn)=>{const a=W.filter(fn);if(a.length)G.push({name,n:a.length,m:avg(a.map(x=>+x.e.morning)),s:avg(a.map(x=>x.c.sol))})};
+  add('朝に外の光を浴びた',x=>num(x.e.lightAM)>0);add('朝に外へ出なかった',x=>num(x.e.lightAM)===0);
+  ['天井照明','手元の照明','ほぼ暗く'].forEach(v=>add('寝る前：'+v,x=>x.e.lightPM===v));
+  add('寝る前の画面30分以上',x=>num(x.e.screen)>=30);add('寝る前の画面30分未満',x=>num(x.e.screen)!=null&&num(x.e.screen)<30);
+  ['暑かった','寒かった','冷暖房タイマー','音','光','空気','通知'].forEach(v=>add('寝室：'+v,x=>(x.e.room||[]).includes(v)));
+  if(!G.length){$('#cond').innerHTML='<p class="hint">朝の調子と、光・寝室の欄を記録すると、条件ごとの平均を比べられます。</p>';return}
+  $('#cond').innerHTML=`<div class="scroll"><table><tr><th>条件</th><th>朝の調子（5点）</th><th class="n">寝つき</th></tr>${G.map(g=>`<tr><td>${esc(g.name)}<br><span class="hint">${g.n}夜</span></td><td><div class="bar"><i style="width:${g.m/5*100}%"></i></div><span class="hint">${g.m.toFixed(1)}</span></td><td class="n">${Math.round(g.s)}分</td></tr>`).join('')}</table></div><p class="hint" style="margin-top:8px">日数が少ないうちは偶然の差も大きいので、傾向のメモくらいに。</p>`;
+}
+function renderObs(V,sol,waso,se,sj){
+  const o=[];
+  if(V.length<3)o.push('まずは普段どおりに過ごしながら記録を。変えるのは、現在地が見えてからで大丈夫です。');
+  if(sol!=null&&sol>=30)o.push(`寝つきに平均${Math.round(sol)}分かかっています。夜の光（ステップ5）や、布団の中で考えごとが始まっていないか（ステップ3）を見てみましょう。`);
+  if(waso!=null&&waso>=30)o.push(`夜中に平均${Math.round(waso)}分起きています。目が覚めたときの流れ（ステップ3）と、明け方の寝室の変化（ステップ6）が手がかりです。`);
+  const clockN=V.filter(x=>/時計|時刻|時間|スマホ/.test(x.e.action||'')), up=clockN.filter(x=>x.e.anxiety==='増えた').length;
+  if(clockN.length>=2&&up/clockN.length>=.5)o.push(`時刻やスマホを確認した${clockN.length}夜のうち${up}夜で焦りが増えています。次の夜は確認しない工夫を一つ試してみては。`);
+  if(sj&&Math.abs(sj.diff)>=60)o.push(`平日と自由な日で、睡眠の中央時刻が${dur(Math.abs(sj.diff))}ずれています（ステップ4）。`);
+  if(se!=null&&se<.85&&V.length>=3)o.push(`ベッドにいる時間のうち眠っているのは約${Math.round(se*100)}%。寝床で起きている時間が長めです。`);
+  const rc={};V.forEach(x=>(x.e.room||[]).forEach(r=>rc[r]=(rc[r]||0)+1));const top=Object.entries(rc).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>=2)o.push(`目が覚めたとき「${top[0]}」に気づいた夜が${top[1]}回。寝室の条件として、まずこれを一つ変えてみる候補です。`);
+  if(V.length>=3&&!o.length)o.push('今のところ目立つ偏りはありません。困りごとに合わせて「自分で選んだ指標」を見続けましょう。');
+  $('#obs').innerHTML=o.map(t=>`<li>${esc(t)}</li>`).join('');
+}
+function renderEntries(L){
+  $('#entries').innerHTML=L.length?L.slice().reverse().map(x=>`<div class="it"><span>${md(x.d)} ${x.e.dayType==='free'?'<span class="chip-s">自由な日</span>':''}${x.c?dur(x.c.tst):'時刻未入力'}${x.e.morning?' ・ 朝'+esc(x.e.morning):''}</span><span><button data-edit="${x.d}">開く</button> <button class="ghost" data-del="${x.d}">削除</button></span></div>`).join(''):'<p class="hint">まだ記録がありません。</p>';
+}
+
+/* ---------- 取説 ---------- */
+const TYPES={A:'寝つけない',B:'夜中・明け方に起きて寝直せない',C:'そもそも寝る時間が短い',D:'寝たのに朝がつらい'};
+function loadPlan(){
+  const P=S.plan;
+  $$('[data-pf]').forEach(el=>el.value=P[el.dataset.pf]||'');
+  $$('[data-p]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',P[s.dataset.p]===b.dataset.v)));
+  const x=P.exp||{};$('#e_name').value=x.name||'';$('#e_start').value=x.start||today();$('#e_watch').value=x.watch||'';
+  $('#expEnd').hidden=!x.name;
+  renderHistory();renderManual();renderBanner();
+}
+function stats(from,to){const a=list().filter(x=>x.c&&x.d>=from&&x.d<=to);return{n:a.length,m:avg(a.filter(x=>x.e.morning).map(x=>+x.e.morning)),s:avg(a.map(x=>x.c.sol)),t:avg(a.map(x=>x.c.tst))}}
+function renderHistory(){
+  const H=S.plan.history||[];
+  $('#history').innerHTML=H.length?'<h3>これまでの実験</h3>'+H.slice().reverse().map(h=>`<div class="card flat" style="margin-bottom:8px;padding:12px"><b>${esc(h.name)}</b><div class="hint">${esc(h.start)}〜${esc(h.end)}　${h.during&&h.during.n?`期間中：朝の調子 ${h.during.m!=null?h.during.m.toFixed(1):'—'}、寝つき ${Math.round(h.during.s)}分`:''}${h.before&&h.before.n?`（直前1週：${h.before.m!=null?h.before.m.toFixed(1):'—'}、${Math.round(h.before.s)}分）`:''}</div>${h.result?`<div>${esc(h.result)}</div>`:''}</div>`).join(''):'';
+}
+function manualData(){
+  const P=S.plan,V=list().filter(x=>x.c),sj=sjl(V),H=P.history||[];
+  const facts=V.length?`記録${V.length}夜。平均睡眠 ${dur(avg(V.map(x=>x.c.tst)))}、寝つき ${Math.round(avg(V.map(x=>x.c.sol)))}分、夜中に起きていた ${Math.round(avg(V.map(x=>x.c.waso)))}分${sj?`、平日と休日の中央時刻のずれ ${dur(Math.abs(sj.diff))}`:''}。`:'';
+  return [['いちばん変えたいこと',P.issue],['困りごとのタイプ',TYPES[P.type]],['記録からわかったこと',facts],['朝の基本時刻',P.wake],['夜に眠る時間を確保する方法',P.protect],['休日の調整',P.weekend],['予定が崩れた日の対応',P.broken],['夜中に目が覚めたら',P.night],['光',P.light?`${P.lightSide?P.lightSide+'：':''}${P.light}${P.trigger?'（きっかけ：'+P.trigger+'）':''}`:''],['寝室',P.room],['いま試していること',P.exp&&P.exp.name?`${P.exp.name}（${P.exp.start}〜）`:''],['これまで試したこと',H.map(h=>`${h.name}${h.result?'→'+h.result:''}`).join(' ／ ')],['次に観察すること',P.observe]].filter(([,v])=>v);
+}
+function renderManual(){
+  const D=manualData();
+  $('#manual').innerHTML=D.length?`<h3>わたしの眠りの取扱説明書</h3><dl>${D.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'<p>上の1〜6を埋めると、ここに自分用の取扱説明書がまとまります。</p>';
+}
+function savePlan(){lsSet();renderManual();renderBanner();if(cloud){clearTimeout(planTimer);planTimer=setTimeout(()=>q(()=>planRef().set(clone(S.plan))),700)}}
+
+/* ---------- 解説 ---------- */
+const WORKS=[
+ ['ステップ1　現在地を知る','「よく眠れない」の中身は人それぞれ。寝つき、明け方の目覚め、そもそもの睡眠不足、朝のだるさのどれかを一文にして一番変えたいものを一つ選び、平日と休日を含む1週間、毎朝「昨夜のこと」を同じ項目で記録します。','今朝の日誌・取説1'],
+ ['ステップ2　同じぐらい寝た2日を並べる','眠気は、起きている時間とともに高まる睡眠圧と、光や活動で調整される体内時計の両方で決まります。同じ7時間でも朝の調子が違うなら、眠った時間帯・夜中の覚醒・前日の睡眠や昼寝を比べ、次に観察することを一つ決めます。','振り返り「同じぐらい寝た2日」'],
+ ['ステップ3　夜中の焦りをチェック','夜中に時計を見ると、残り時間の計算が始まって心配が増え、寝つくのにも時間がかかりやすいという研究があります。翌朝「最初に考えたこと・そのあとにしたこと・焦りの変化」を一行ずつ書き、次の夜に試す対応を一つだけ決めます。','日誌「夜中に目が覚めたとき」・夜中モード'],
+ ['ステップ4　眠る時刻のばらつき','睡眠の中央時刻（寝ついた時刻と最後に目覚めた時刻のまんなか）を、予定のある日と自由な日で比べます。動かしにくい予定から「守れる時刻」を決め、朝の基本時刻・眠る時間の確保・休日の調整・崩れた日の対応の4つを書きます。','振り返り「平日と休日のずれ」・取説4'],
+ ['ステップ5　朝と夜の光','光の環境が変わると、どれだけ眠るかより「いつ眠るか」が動きやすい。光への反応は個人差がとても大きいので、起床後・日中・就寝前の過ごし方を書き出し、朝か夜のどちらか一つを1週間、既存の予定につなげて試します。','日誌「光」・取説5'],
+ ['ステップ6　寝室の何が邪魔か','寝る直前の快適さより、夜中や明け方に寝室で何が変わったかを見ます。温度（冷暖房タイマー、掛け物）、音（急に大きくなる音）、空気（換気）。目が覚めたときに気づいたことを思い出し、条件を一つ変えて日誌で比べます。','日誌「寝室」・取説6']];
+$('#works').innerHTML=WORKS.map(([t,b,u])=>`<div class="card"><h3>${t}</h3><p>${b}</p><p class="hint">アプリでは：${u}</p></div>`).join('');
+
+/* ---------- events ---------- */
+$$('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  $$('.tabs [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  ['log','review','plan','guide'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
+  if(b.dataset.tab==='review')renderReview();if(b.dataset.tab==='plan')renderManual();scrollTo({top:0});
+}));
+$('#date').addEventListener('change',e=>loadForm(e.target.value||today()));
+FIELDS.forEach(k=>{const el=$(`[data-f="${k}"]`);el&&el.addEventListener('input',()=>{F[k]=el.value;if(k==='wakes')syncSegs();live()})});
+$$('[data-f].seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.f;F[k]=F[k]===b.dataset.v?'':b.dataset.v;syncSegs()}));
+$$('[data-chips]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.chips,a=F[k]=F[k]||[],i=a.indexOf(b.dataset.v);i<0?a.push(b.dataset.v):a.splice(i,1);syncSegs()}));
+$('#saveBtn').addEventListener('click',()=>{
+  const d=$('#date').value||today();
+  if(!F.final&&!F.try&&!F.bed){toast('時刻を一つ以上入れてください');return}
+  const e=clone(F);S.nights[d]=e;lsSet();
+  if(cloud)q(()=>nightsRef().doc(d).set(e));
+  toast('保存しました');$('#saveBtn').textContent='この朝の記録を更新';
+});
+$('#clearBtn').addEventListener('click',()=>{const d=$('#date').value;const keep=S.nights[d];delete S.nights[d];loadForm(d);if(keep)S.nights[d]=keep;$('#saveBtn').textContent=keep?'この朝の記録を更新':'この朝の記録を保存'});
+$('#entries').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){$('#date').value=ed.dataset.edit;loadForm(ed.dataset.edit);$('.tabs [data-tab="log"]').click()}
+  if(dl){if(dl.dataset.armed){const d=dl.dataset.del;delete S.nights[d];lsSet();if(cloud)q(()=>nightsRef().doc(d).delete());renderReview();toast('削除しました')}else{dl.dataset.armed=1;dl.textContent='もう一度押すと削除';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.armed;dl.textContent='削除'}},3000)}}
+});
+$$('[data-pf]').forEach(el=>el.addEventListener('input',()=>{S.plan[el.dataset.pf]=el.value;savePlan()}));
+$$('[data-p]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.p;S.plan[k]=S.plan[k]===b.dataset.v?'':b.dataset.v;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',S.plan[k]===x.dataset.v));savePlan()}));
+$('#nightIdeas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#p_night').value=b.textContent;S.plan.night=b.textContent;savePlan()});
+$('#expStart').addEventListener('click',()=>{
+  const name=$('#e_name').value.trim();if(!name){toast('試すことを一つ書いてください');return}
+  if(S.plan.exp&&S.plan.exp.name&&S.plan.exp.name!==name){toast('今の実験を終えてから始めましょう');return}
+  S.plan.exp={name,start:$('#e_start').value||today(),watch:$('#e_watch').value.trim()};$('#expEnd').hidden=false;savePlan();toast('実験を始めました');
+});
+$('#expEnd').addEventListener('click',()=>{$('#endBox').hidden=false;$('#e_result').focus()});
+$('#expEndOk').addEventListener('click',()=>{
+  const x=S.plan.exp;if(!x)return;const end=today();
+  const b0=new Date(x.start);b0.setDate(b0.getDate()-7);const bs=`${b0.getFullYear()}-${String(b0.getMonth()+1).padStart(2,'0')}-${String(b0.getDate()).padStart(2,'0')}`;
+  const pre=new Date(x.start);pre.setDate(pre.getDate()-1);const pe=`${pre.getFullYear()}-${String(pre.getMonth()+1).padStart(2,'0')}-${String(pre.getDate()).padStart(2,'0')}`;
+  (S.plan.history=S.plan.history||[]).push({...x,end,result:$('#e_result').value.trim(),during:stats(x.start,end),before:stats(bs,pe)});
+  S.plan.exp=null;$('#endBox').hidden=true;$('#e_result').value='';loadPlan();savePlan();toast('実験を記録しました');
+});
+$('#copyManual').addEventListener('click',async()=>{const t='わたしの眠りの取扱説明書\n'+manualData().map(([k,v])=>`■${k}\n${v}`).join('\n');try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch(e){toast('コピーできませんでした')}});
+$('#copyData').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('コピーしました')}catch(e){toast('コピーできませんでした')}});
+function mergeData(txt){
+  try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.nights||typeof o.nights!=='object')throw 0;
+    for(const k in o.nights){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o.nights[k]&&typeof o.nights[k]==='object')S.nights[k]=o.nights[k]}
+    if(o.plan&&typeof o.plan==='object')S.plan={...o.plan,...S.plan};lsSet();
+    loadPlan();loadForm($('#date').value);toast('読み込みました');return true}catch(e){toast('形式が正しくありません');return false}
+}
+$('#restoreBtn').addEventListener('click',()=>{if(mergeData($('#restoreTxt').value))$('#restoreTxt').value=''});
+$('#dlData').addEventListener('click',()=>{
+  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`sleep-backup-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);try{localStorage.setItem(LS+'.bk',today())}catch(e){}
+});
+$('#upData').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>mergeData(String(r.result));r.readAsText(f);e.target.value=''});
+$('#introOk').addEventListener('click',()=>{$('#intro').hidden=true;try{localStorage.setItem(LS+'.intro','1')}catch(e){}});
+$('#introAgain').addEventListener('click',()=>{$('#intro').hidden=false});
+$('#nightBtn').addEventListener('click',()=>{$('#nightPlan').textContent=S.plan.night?'決めた対応：'+S.plan.night:'今夜は、時計を見ずに目を閉じたまま過ごしてみる。';$('#night').hidden=false});
+$('#nightClose').addEventListener('click',()=>$('#night').hidden=true);
+
+/* ---------- storage ---------- */
+function renderAll(){loadPlan();loadForm($('#date').value||today())}
+function init(){
+  $('#date').value=today();$('#liveTicks').innerHTML=ticksHTML();
+  const l=lsGet();if(l){S.nights=l.nights||{};S.plan=l.plan||{}}
+  renderAll();
+  let seen=null;try{seen=localStorage.getItem(LS+'.intro')}catch(e){}
+  if(!seen)$('#intro').hidden=false;
+  // 2週間以上バックアップしていなければ、記録が14夜以上ある時にだけ一度知らせる
+  try{const n=Object.keys(S.nights).length,bk=localStorage.getItem(LS+'.bk');if(n>=14&&(!bk||(new Date(today())-new Date(bk))>14*864e5))setTimeout(()=>toast('記録がたまってきました。「わたしの取説」からバックアップを'),1500)}catch(e){}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+init();
+}
+</script>
+</body>
+</html>
