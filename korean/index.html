@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Корейский каждый день</title>
+<meta property="og:title" content="Корейский каждый день">
+<meta property="og:description" content="Шэдоуинг на корейском. 5 минут в день.">
+<meta name="theme-color" content="#f6eef3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Nunito:wght@600;800&display=swap">
+<style>
+:root {
+  --bg: #f6eef3; --surface: #ffffff; --fg: #2a1f27; --muted: #7d6b77; --line: #e7d8e1;
+  --accent: #c2457a; --accent-soft: #f9dde9; --accent-fg: #ffffff;
+  --display: "Nunito", system-ui, sans-serif;
+  --kr: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1419; --surface: #261c23; --fg: #f3e8ee; --muted: #b49fac; --line: #3a2c35;
+    --accent: #f07aa8; --accent-soft: #46222f; --accent-fg: #1b1419; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; -webkit-user-select: none; user-select: none; font: inherit; }
+.wrap { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(var(--ctl-h, 170px) + 16px); display: grid; gap: 12px; }
+
+.hud { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; }
+.lv { font-family: var(--display); font-weight: 800; font-size: 12px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); }
+.lvname { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xpbar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.xpbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s ease; }
+.mini { display: grid; justify-items: center; line-height: 1.1; }
+.mini b { font-family: var(--display); font-weight: 800; font-size: 18px; }
+.mini span { font-size: 10px; color: var(--muted); }
+.nudge { margin: 0; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft); }
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { all: unset; cursor: pointer; min-height: 44px; box-sizing: border-box; padding: 12px 12px 10px; font-size: 14px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button small { font-size: 11px; margin-left: 4px; }
+.tabs button[aria-selected="true"] { color: var(--fg); font-weight: 600; border-bottom-color: var(--accent); }
+
+header h1 { font-family: var(--kr); font-weight: 700; font-size: 24px; line-height: 1.2; margin: 0; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+.now { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; box-shadow: 0 6px 20px -14px rgba(0,0,0,.4); touch-action: pan-y; }
+.meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.state { color: var(--accent); font-weight: 700; }
+.ko { font-family: var(--kr); font-size: 24px; font-weight: 700; line-height: 1.35; min-height: 1.35em; }
+.ru { color: var(--muted); font-size: 15px; min-height: 1.4em; }
+.tip:empty, .s-tip:empty { display: none; }
+.tip, .s-tip { justify-self: start; font-size: 13px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 1px 8px; }
+.tip { font-family: var(--kr); }
+.hint { font-size: 10px; color: var(--muted); text-align: center; opacity: .8; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.blur .ko, .blur .ru, .list.blur .s-ko, .list.blur .s-ru { filter: blur(7px); }
+.hide-ru .ru, .hide-ru .tip, .list.hide-ru .s-ru, .list.hide-ru .s-tip { display: none; }
+
+.list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.list li button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 2.2em 1fr; gap: 2px 8px; padding: 10px; border-radius: 10px; cursor: pointer; }
+.list .num { font-family: var(--display); font-weight: 600; color: var(--muted); grid-row: span 3; }
+.list .s-ko { font-family: var(--kr); font-size: 17px; }
+.list .s-ru { font-size: 13px; color: var(--muted); }
+.list .s-tip { font-family: var(--kr); margin-top: 2px; }
+.list li.on button { background: var(--accent-soft); }
+.list li.on .num { color: var(--accent); }
+
+.controls { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.controls .in { max-width: 640px; margin: 0 auto; display: grid; gap: 6px; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chip { all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; padding: 4px 6px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; text-align: center; line-height: 1.2; }
+.chip small { font-size: 10px; color: var(--muted); }
+.chip b { font-size: 14px; font-weight: 600; }
+.transport { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.ic { all: unset; cursor: pointer; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: var(--fg); }
+.ic svg { width: 26px; height: 26px; fill: currentColor; }
+.ic.main { width: 60px; height: 60px; background: var(--accent); color: var(--accent-fg); }
+.ic.main:active { transform: scale(.94); }
+.toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -150%); z-index: 5; background: var(--fg); color: var(--bg); font-size: 14px; padding: 10px 16px; border-radius: 12px; transition: transform .35s ease; max-width: calc(100% - 32px); text-align: center; }
+.toast.show { transform: translate(-50%, 0); }
+.toast b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hud" aria-label="Прогресс">
+    <span class="lv" id="lv">Lv.1</span>
+    <span><span class="lvname" id="lvName"></span><span class="xpbar"><i id="xp"></i></span></span>
+    <span class="mini"><b id="streak">0</b><span>дней подряд</span></span>
+    <span class="mini"><b id="todayN">0</b><span>сегодня</span></span>
+  </section>
+  <p class="nudge" id="nudge"></p>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <header><h1 id="title"></h1><p id="sub"></p></header>
+
+  <section class="now" id="now" aria-live="polite">
+    <div class="meta"><span id="pos">1 / 1</span><span class="state" id="state">Нажми ▶</span></div>
+    <div class="ko" id="nowKo" lang="ko"></div>
+    <div class="ru" id="nowRu"></div>
+    <div class="tip" id="nowTip"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="hint">← свайп влево и вправо, чтобы переключать фразы →</div>
+  </section>
+
+  <ol class="list" id="list"></ol>
+</div>
+
+<div class="controls" id="controls">
+  <div class="in">
+    <div class="chips">
+      <button type="button" class="chip" id="chipMode"><small>Режим</small><b></b></button>
+      <button type="button" class="chip" id="chipRate"><small>Скорость</small><b></b></button>
+      <button type="button" class="chip" id="chipSubs"><small>Текст</small><b></b></button>
+    </div>
+    <div class="transport">
+      <button type="button" class="ic" id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button type="button" class="ic main" id="play" aria-label="Играть"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
+      <button type="button" class="ic" id="next" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="auto" playsinline></audio>
+
+<script>
+const TRACKS = [{"id": "chat", "tab": "Переписка", "title": "야, 뭐 해?", "subtitle": "Переписка с подругой. Договариваемся встретиться вечером.", "audio": "chat.mp3", "length": 17, "cues": [{"ko": "야, 뭐 해?", "ru": "Эй, что делаешь?", "tip": "뭐 해? — «что делаешь?»", "start": 0.3, "end": 1.082}, {"ko": "나 지금 집이야. 너무 심심해.", "ru": "Я сейчас дома. Очень скучно.", "tip": "심심하다 — скучать", "start": 1.682, "end": 3.352}, {"ko": "오늘 저녁에 시간 있어?", "ru": "Сегодня вечером есть время?", "tip": "시간 있어? — «свободна?»", "start": 3.952, "end": 4.99}, {"ko": "우리 떡볶이 먹으러 갈래?", "ru": "Пойдём есть токпокки?", "tip": "-(으)러 갈래? — «пойдём, чтобы…?»", "start": 5.59, "end": 6.81}, {"ko": "좋아! 몇 시에 만날까?", "ru": "Давай! Во сколько встретимся?", "tip": "-ㄹ까? — «давай…?», «может…?»", "start": 7.41, "end": 8.507}, {"ko": "일곱 시 어때?", "ru": "Как насчёт семи?", "tip": "어때? — «как насчёт?»", "start": 9.107, "end": 9.771}, {"ko": "괜찮아. 어디서 볼까?", "ru": "Нормально. Где увидимся?", "tip": "어디서 — «где» (действие)", "start": 10.371, "end": 11.485}, {"ko": "역 앞에서 보자.", "ru": "Давай у станции.", "tip": "-자 — «давай…»", "start": 12.085, "end": 12.915}, {"ko": "알겠어. 늦지 마!", "ru": "Поняла. Не опаздывай!", "tip": "-지 마 — «не делай…»", "start": 13.515, "end": 14.534}, {"ko": "너나 늦지 마 ㅋㅋ", "ru": "Сама не опаздывай, хаха", "tip": "ㅋㅋ — смех в переписке", "start": 15.134, "end": 15.771}, {"ko": "이따 봐!", "ru": "До встречи!", "tip": "이따 봐 — «увидимся позже»", "start": 16.371, "end": 16.824}]}, {"id": "concert", "tab": "Концерт", "title": "콘서트 갔다 왔어!", "subtitle": "Рассказываем подруге о концерте ATEEZ. Прошедшее время.", "audio": "concert.mp3", "length": 18, "cues": [{"ko": "어제 에이티즈 콘서트 갔다 왔어!", "ru": "Вчера сходила на концерт ATEEZ!", "tip": "갔다 오다 — «сходить и вернуться»", "start": 0.3, "end": 1.978}, {"ko": "진짜 대박이었어.", "ru": "Было реально круто.", "tip": "대박 — «вау», «бомба»", "start": 2.578, "end": 3.528}, {"ko": "자리가 무대랑 엄청 가까웠어.", "ru": "Место было очень близко к сцене.", "tip": "엄청 — «очень» (разг.)", "start": 4.128, "end": 5.764}, {"ko": "노래 다 따라 불렀어.", "ru": "Подпевала все песни.", "tip": "따라 부르다 — «подпевать»", "start": 6.364, "end": 7.376}, {"ko": "목이 아직도 아파.", "ru": "Горло до сих пор болит.", "tip": "아직도 — «до сих пор»", "start": 7.976, "end": 8.845}, {"ko": "응원봉도 새로 샀어.", "ru": "Ещё купила новый лайтстик.", "tip": "응원봉 — лайтстик", "start": 9.445, "end": 10.481}, {"ko": "근데 너무 비쌌어.", "ru": "Но было очень дорого.", "tip": "근데 — «но», «кстати» (разг.)", "start": 11.081, "end": 12.062}, {"ko": "그래도 하나도 안 아까워.", "ru": "Но ни капли не жалко.", "tip": "하나도 안 — «совсем не»", "start": 12.662, "end": 13.639}, {"ko": "다음에는 너도 같이 가자.", "ru": "В следующий раз пойдём вместе.", "tip": "같이 — «вместе»", "start": 14.239, "end": 15.427}, {"ko": "너도 분명히 좋아할 거야.", "ru": "Тебе точно понравится.", "tip": "-(으)ㄹ 거야 — «будет», уверенность", "start": 16.027, "end": 17.405}]}, {"id": "drama", "tab": "Дорама", "title": "멈출 수가 없었어", "subtitle": "Как я смотрела дораму до трёх ночи.", "audio": "drama.mp3", "length": 20, "cues": [{"ko": "요즘 무슨 드라마 봐?", "ru": "Какую дораму сейчас смотришь?", "tip": "요즘 — «в последнее время»", "start": 0.3, "end": 1.275}, {"ko": "나는 로맨스 드라마에 빠졌어.", "ru": "Я подсела на романтическую дораму.", "tip": "-에 빠지다 — «подсесть на»", "start": 1.875, "end": 3.466}, {"ko": "어젯밤에 새벽 세 시까지 봤어.", "ru": "Вчера смотрела до трёх ночи.", "tip": "-까지 — «до»", "start": 4.066, "end": 5.637}, {"ko": "한 편만 보려고 했는데…", "ru": "Хотела посмотреть только одну серию…", "tip": "-려고 했는데 — «хотела…, но»", "start": 6.237, "end": 7.513}, {"ko": "멈출 수가 없었어.", "ru": "Не могла остановиться.", "tip": "-ㄹ 수가 없다 — «не могу»", "start": 8.113, "end": 9.115}, {"ko": "남자 주인공이 너무 멋있어.", "ru": "Главный герой такой классный.", "tip": "멋있다 — «крутой», «стильный»", "start": 9.715, "end": 11.168}, {"ko": "마지막 장면에서 울었어.", "ru": "На последней сцене плакала.", "tip": "장면 — «сцена»", "start": 11.768, "end": 13.08}, {"ko": "아직 자막 없이는 좀 어려워.", "ru": "Без субтитров пока сложновато.", "tip": "없이 — «без»", "start": 13.68, "end": 15.187}, {"ko": "그래도 아는 말이 점점 많아져.", "ru": "Но знакомых слов всё больше.", "tip": "-아/어지다 — «становиться»", "start": 15.787, "end": 17.422}, {"ko": "다 보면 너한테 추천해 줄게.", "ru": "Когда досмотрю, посоветую тебе.", "tip": "-아/어 줄게 — «сделаю для тебя»", "start": 18.022, "end": 19.456}]}];
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const store = {
+  get(k, d) { try { return localStorage.getItem("kr_" + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("kr_" + k, v); } catch {} }
+};
+let cues = [], items = [], cur = 0, trackId = "", heard = new Set();
+let mode = store.get("mode", "gap"), rate = +store.get("rate", "0.85"), subs = store.get("subs", "both");
+let waitTimer = null, waitStart = 0, waitLen = 0;
+
+const tabBtns = TRACKS.map((tr, k) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("role", "tab");
+  b.innerHTML = `<span></span><small>${Math.round(tr.length)}с</small>`;
+  b.children[0].textContent = tr.tab;
+  b.onclick = () => loadTrack(k);
+  $("tabs").appendChild(b);
+  return b;
+});
+
+function loadTrack(k) {
+  const tr = TRACKS[k] || TRACKS[0];
+  clearWait(); audio.pause(); setIcon(false); setState("Нажми ▶");
+  tabBtns.forEach((b, j) => b.setAttribute("aria-selected", String(j === k)));
+  store.set("track", tr.id);
+  trackId = tr.id; heard.clear();
+  cues = tr.cues; audio.src = tr.audio;
+  $("title").textContent = tr.title;
+  $("sub").textContent = tr.subtitle;
+  $("list").replaceChildren();
+  cues.forEach((c, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="s-ko" lang="ko"></span><span class="s-ru"></span><span class="s-tip"></span></button>`;
+    li.querySelector(".s-ko").textContent = c.ko;
+    li.querySelector(".s-ru").textContent = c.ru;
+    li.querySelector(".s-tip").textContent = c.tip || "";
+    li.querySelector("button").onclick = () => { go(i); play(); };
+    $("list").appendChild(li);
+  });
+  items = [...$("list").children];
+  show(0); scrollTo({ top: 0 });
+}
+
+function show(i) {
+  cur = i;
+  $("nowKo").textContent = cues[i].ko;
+  $("nowRu").textContent = cues[i].ru;
+  $("nowTip").textContent = cues[i].tip || "";
+  $("pos").textContent = `${i + 1} / ${cues.length}`;
+  items.forEach((li, j) => li.classList.toggle("on", j === i));
+  const r = items[i].getBoundingClientRect(), top = $("now").getBoundingClientRect().bottom;
+  if (r.top < top || r.bottom > innerHeight - 200) items[i].scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function clearWait() { clearTimeout(waitTimer); waitTimer = null; }
+function go(i) { clearWait(); i = Math.max(0, Math.min(cues.length - 1, i)); audio.currentTime = cues[i].start; show(i); }
+function setState(t) { $("state").textContent = t; }
+function setIcon(p) {
+  $("playIcon").innerHTML = p ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  $("play").setAttribute("aria-label", p ? "Пауза" : "Играть");
+}
+function play() { clearWait(); audio.playbackRate = rate; audio.play().catch(() => {}); }
+function pause() { clearWait(); audio.pause(); setState("Пауза"); setIcon(false); }
+audio.onplay = () => { setIcon(true); setState("Слушай и повторяй"); };
+audio.onpause = () => { if (!waitTimer) setIcon(false); };
+audio.onended = () => { setState("Конец"); setIcon(false); };
+
+function tick() {
+  if (!audio.paused) {
+    const t = audio.currentTime, c = cues[cur];
+    if (t >= c.end) {
+      markHeard(cur);
+      if (mode === "loop") audio.currentTime = c.start;
+      else if (mode === "gap") {
+        audio.pause();
+        waitLen = (c.end - c.start) / rate * 1000 + 800;
+        waitStart = performance.now();
+        setState("Твоя очередь — скажи вслух"); setIcon(true);
+        waitTimer = setTimeout(() => {
+          waitTimer = null;
+          if (cur < cues.length - 1) { go(cur + 1); play(); } else { setState("Конец"); setIcon(false); }
+        }, waitLen);
+      } else if (cur < cues.length - 1 && t >= cues[cur + 1].start) show(cur + 1);
+    }
+    $("prog").style.width = Math.min(100, Math.max(0, (t - c.start) / (c.end - c.start) * 100)) + "%";
+  } else if (waitTimer) {
+    $("prog").style.width = (100 - (performance.now() - waitStart) / waitLen * 100) + "%";
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+$("play").onclick = () => (audio.paused && !waitTimer) ? play() : pause();
+$("prev").onclick = () => { const p = !audio.paused || waitTimer; go(cur - 1); if (p) play(); };
+$("next").onclick = () => { const p = !audio.paused || waitTimer; go(cur + 1); if (p) play(); };
+
+function chip(id, options, get, set) {
+  const el = $(id), paint = () => { el.querySelector("b").textContent = (options.find(o => o[0] === String(get())) || options[0])[1]; };
+  el.onclick = () => { const i = options.findIndex(o => o[0] === String(get())); set(options[(i + 1) % options.length][0]); paint(); };
+  paint();
+}
+function applySubs() {
+  for (const el of [$("now"), $("list")]) {
+    el.classList.toggle("hide-ru", subs !== "both");
+    el.classList.toggle("blur", subs === "off");
+  }
+}
+if (!["flow", "gap", "loop"].includes(mode)) mode = "gap";
+if (![0.7, 0.85, 1].includes(rate)) rate = 0.85;
+chip("chipMode", [["gap", "С паузой"], ["flow", "Подряд"], ["loop", "Повтор фразы"]], () => mode, v => { mode = v; store.set("mode", v); });
+chip("chipRate", [["0.7", "0.7×"], ["0.85", "0.85×"], ["1", "1.0×"]], () => rate, v => { rate = +v; audio.playbackRate = rate; store.set("rate", v); });
+chip("chipSubs", [["both", "한+Рус"], ["ko", "Только 한"], ["off", "Скрыть"]], () => subs, v => { subs = v; store.set("subs", v); applySubs(); });
+applySubs();
+
+(() => {
+  const card = $("now"); let x0 = null, y0 = 0, moved = false;
+  card.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; moved = false; }, { passive: true });
+  card.addEventListener("touchmove", e => {
+    if (x0 === null) return;
+    const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { moved = true; card.style.transform = `translateX(${dx * 0.35}px)`; }
+  }, { passive: true });
+  card.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; card.style.transform = "";
+    if (moved && Math.abs(dx) > 50) { const p = !audio.paused || waitTimer; go(dx < 0 ? cur + 1 : cur - 1); if (p) play(); }
+    else if (!moved && subs === "off") card.classList.toggle("blur");
+    x0 = null;
+  });
+})();
+
+new ResizeObserver(() => document.documentElement.style.setProperty("--ctl-h", $("controls").offsetHeight + "px")).observe($("controls"));
+document.addEventListener("click", () => { navigator.wakeLock?.request("screen").catch(() => {}); }, { once: true });
+
+// ===== Прогресс =====
+const LEVELS = [[0, "Новичок 🐣"], [50, "Знаю хангыль ✏️"], [150, "Болтушка 💬"], [300, "Фанатка дорам 📺"], [500, "Почти кореянка 🇰🇷"], [800, "Мастер 반말 👑"]];
+let rec = { days: {} };
+try { rec = Object.assign(rec, JSON.parse(store.get("rec", "{}"))); } catch {}
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayN = k => Object.values(rec.days[k] || {}).reduce((a, b) => a + b, 0);
+
+function stats() {
+  const today = new Date(), keys = Object.keys(rec.days).filter(k => dayN(k) > 0);
+  let xp = 0; for (const k of keys) xp += dayN(k) * 10 + 5;
+  let streak = 0, miss = 0;
+  for (let d = today, i = 0; i < 400; d = addDays(d, -1), i++) {
+    const k = keyOf(d);
+    if (dayN(k) > 0) { streak++; miss = 0; } else if (k !== keyOf(today) && ++miss >= 2) break;
+  }
+  return { xp, streak, today: dayN(keyOf(today)), any: keys.length > 0, y: dayN(keyOf(addDays(today, -1))) > 0 };
+}
+function level(xp) {
+  let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
+  const to = LEVELS[i + 1] ? LEVELS[i + 1][0] : LEVELS[i][0] + 500;
+  return { n: i + 1, name: LEVELS[i][1], from: LEVELS[i][0], to };
+}
+function renderHud() {
+  const s = stats(), lv = level(s.xp);
+  $("lv").textContent = `Lv.${lv.n}`; $("lvName").textContent = lv.name;
+  $("xp").style.width = Math.min(100, (s.xp - lv.from) / (lv.to - lv.from) * 100) + "%";
+  $("streak").textContent = s.streak; $("todayN").textContent = s.today;
+  $("nudge").textContent = s.today > 0 ? "На сегодня всё готово 💖 Можно ещё раз, если хочется."
+    : !s.any ? "Пройди одну тему целиком (около минуты). Этого хватит на сегодня."
+    : s.y ? "Одна тема — и сегодня засчитано. 화이팅!"
+    : "С возвращением! Одна тема — этого достаточно.";
+}
+function markHeard(i) {
+  if (mode === "loop") return;
+  heard.add(i);
+  if (i === cues.length - 1 && heard.size >= Math.ceil(cues.length * 0.7)) { heard.clear(); award(); }
+}
+function award() {
+  const before = level(stats().xp).n, k = keyOf(new Date());
+  rec.days[k] = { ...(rec.days[k] || {}) }; rec.days[k][trackId] = (rec.days[k][trackId] || 0) + 1;
+  store.set("rec", JSON.stringify(rec));
+  const after = level(stats().xp); renderHud();
+  toast(after.n > before ? `<b>Новый уровень!</b> ${after.name}` : `<b>+10 XP</b> 잘했어! Отлично!`);
+}
+let tt; function toast(h) { const el = $("toast"); el.innerHTML = h; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 3200); }
+
+renderHud();
+loadTrack(Math.max(0, TRACKS.findIndex(t => t.id === store.get("track", TRACKS[0].id))));
+</script>
+</body>
+</html>
